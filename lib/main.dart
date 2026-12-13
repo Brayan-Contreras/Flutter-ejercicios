@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 void main() {
   runApp(MaterialApp(home: Saludo()));
@@ -12,24 +14,26 @@ class Saludo extends StatefulWidget {
 }
 
 class _SaludoState extends State<Saludo> {
-  late Future<String> _futuro;
+  late Future<List<dynamic>> _futuro;
 
   @override
   initState() {
     super.initState();
-    _futuro = Saludar();
+    _futuro = fetchdata();
   }
 
-  Future<String> Saludar() async {
-    await Future.delayed(Duration(seconds: 2));
-    return '¡Hola desde el futuro!';
+  Future<List<dynamic>> fetchdata() async {
+    final response = await http.get(
+      Uri.parse('https://jsonplaceholder.typicode.com/todos'),
+    );
+    return jsonDecode(response.body) as List<dynamic>;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
-        child: FutureBuilder<String>(
+        child: FutureBuilder<List<dynamic>>(
           future: _futuro,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
@@ -37,7 +41,7 @@ class _SaludoState extends State<Saludo> {
             } else if (snapshot.hasError) {
               return Text('Error: ${snapshot.error}');
             } else {
-              return Text(snapshot.data ?? '');
+              return Text(snapshot.data?.toString() ?? '');
             }
           },
         ),
