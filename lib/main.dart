@@ -1,51 +1,47 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 
 void main() {
-  runApp(MaterialApp(home: funcion()));
+  runApp(MaterialApp(home: Saludo()));
 }
 
-class funcion extends StatefulWidget {
-  const funcion({super.key});
+class Saludo extends StatefulWidget {
+  const Saludo({super.key});
 
   @override
-  State<funcion> createState() => _funcionState();
+  State<Saludo> createState() => _SaludoState();
 }
 
-class _funcionState extends State<funcion> {
-  List<dynamic> data = [];
+class _SaludoState extends State<Saludo> {
+  late Future<String> _futuro;
 
   @override
-  void initState() {
+  initState() {
     super.initState();
-    fetchData();
+    _futuro = Saludar();
   }
 
-  Future<void> fetchData() async {
-    final response = await http.get(
-      Uri.parse('https://jsonplaceholder.typicode.com/todos'),
-    );
-    if (response.statusCode == 200) {
-      setState(() {
-        data = json.decode(response.body);
-      });
-    } else {
-      throw Exception('Failed to load data');
-    }
+  Future<String> Saludar() async {
+    await Future.delayed(Duration(seconds: 2));
+    return '¡Hola desde el futuro!';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: data.isEmpty
-          ? Center(child: CircularProgressIndicator())
-          : ListView.builder(
-              itemCount: data.length,
-              itemBuilder: (context, index) {
-                return ListTile(title: Text(data[index]['title']));
-              },
-            ),
+      body: Center(
+        child: FutureBuilder<String>(
+          future: _futuro,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return CircularProgressIndicator();
+            } else if (snapshot.hasError) {
+              return Text('Error: ${snapshot.error}');
+            } else {
+              return Text(snapshot.data ?? '');
+            }
+          },
+        ),
+      ),
     );
   }
 }
